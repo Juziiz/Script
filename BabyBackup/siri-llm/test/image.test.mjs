@@ -105,6 +105,38 @@ test("generateImage：上游直接给 base64", async t => {
 	assert.equal(surge.calls[0].policy, "代理组");
 });
 
+test("generateImage：默认带的参数（optionalExtra）被上游拒收时，去掉它再请求一次，和没有这个默认值时的请求一样", async t => {
+	const png = fakePng(640, 480, 50);
+	const up = await startFakeProvider({ image: req => ("output_format" in req.body ? { status: 400, body: { error: { message: "Unknown parameter: 'output_format'." } } } : { body: { data: [{ b64_json: bytesToBase64(png) }] } }) });
+	t.after(() => up.close());
+	surge.reset();
+	const image = { ...imageCfg(`${up.url}/v1`, { output_format: "jpeg", b: 1 }), optionalExtra: ["output_format"] };
+	const bytes = await generateImage(image, "a penguin", { timeout: 5 });
+	assert.deepEqual([...bytes], [...png]);
+	assert.deepEqual(
+		up.requests.map(req => req.body),
+		[
+			{ model: "img-1", prompt: "a penguin", output_format: "jpeg", b: 1 },
+			{ model: "img-1", prompt: "a penguin", b: 1 },
+		],
+	);
+});
+
+test("generateImage：只有默认参数被拒才重试；预设自带的参数、401、重试后还是失败都不多做事，报的是最后一次的原因", async t => {
+	const up = await startFakeProvider({ image: req => (req.headers.authorization === "Bearer bad" ? { status: 401, body: { error: { message: "bad key" } } } : { status: 400, body: { error: { message: "blocked by policy" } } }) });
+	t.after(() => up.close());
+	surge.reset();
+	const preset = imageCfg(`${up.url}/v1`, { output_format: "jpeg" });
+	const soft = { ...preset, optionalExtra: ["output_format"] };
+	await assert.rejects(generateImage(preset, "p", { timeout: 5 }), /上游返回 400：blocked by policy/);
+	assert.equal(up.requests.length, 1, "没标成可去掉的参数，不重试");
+	await assert.rejects(generateImage({ ...soft, key: "bad" }, "p", { timeout: 5 }), /上游返回 401：bad key/);
+	assert.equal(up.requests.length, 2, "401 不是参数的问题，不重试");
+	await assert.rejects(generateImage(soft, "p", { timeout: 5 }), /上游返回 400：blocked by policy/);
+	assert.equal(up.requests.length, 4, "400 重试了一次，还是失败就报出来");
+	assert.ok(!("output_format" in up.requests[3].body));
+});
+
 test("generateImage：Google 地址发原生的 :generateContent（不是 /images/generations），从 inlineData 取出图片字节", async t => {
 	const jpeg = fakeJpeg(1024, 1024);
 	const up = await startUpstream((_, res) => reply(res, geminiReply([{ text: "给你" }, inline(bytesToBase64(jpeg))])));
