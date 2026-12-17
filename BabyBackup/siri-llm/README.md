@@ -1,22 +1,27 @@
 <p align="center">
-  <img src="../icons/siri-llm.png" width="180" alt="Siri 大模型图标">
+  <img src="icons/siri-llm.png" width="180" alt="Siri 大模型图标">
 </p>
 
 <h1 align="center">Siri 大模型</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Surge-%E6%94%AF%E6%8C%81-orange?style=flat-square" alt="Surge">
-  <img src="https://img.shields.io/badge/Loon-%E6%94%AF%E6%8C%81-blue?style=flat-square" alt="Loon">
-  <img src="https://img.shields.io/badge/Quantumult%20X-%E6%94%AF%E6%8C%81-brightgreen?style=flat-square" alt="Quantumult X">
-  <img src="https://img.shields.io/badge/Stash-%E6%94%AF%E6%8C%81-purple?style=flat-square" alt="Stash">
+  <a href="https://t.me/SurgeCommunity"><img src="https://img.shields.io/badge/Surge-%E6%94%AF%E6%8C%81-orange?style=flat-square" alt="Surge"></a>
+  <a href="https://t.me/Loon0x00"><img src="https://img.shields.io/badge/Loon-%E6%94%AF%E6%8C%81-blue?style=flat-square" alt="Loon"></a>
+  <a href="https://t.me/egern_app"><img src="https://img.shields.io/badge/Egern-%E6%94%AF%E6%8C%81-0d9488?style=flat-square" alt="Egern"></a>
+  <a href="https://t.me/QuanXApp"><img src="https://img.shields.io/badge/Quantumult%20X-%E6%94%AF%E6%8C%81-brightgreen?style=flat-square" alt="Quantumult X"></a>
+  <a href="https://t.me/StashFans"><img src="https://img.shields.io/badge/Stash-%E6%94%AF%E6%8C%81-purple?style=flat-square" alt="Stash"></a>
+  <a href="https://t.me/ShadowrocketApp"><img src="https://img.shields.io/badge/Shadowrocket-%E6%94%AF%E6%8C%81-red?style=flat-square" alt="Shadowrocket"></a>
 </p>
 
-> 作者：baby。项目已迁移到 [SirilLM/siri-llm](<https://github.com/SirilLM/siri-llm>)，自 12 月 16 日起更新和维护都在那里。
+<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
-Surge、Loon、Quantumult X、Stash 通用：把 Siri 的通用问答和画图改成用你自己的大模型，不需要服务器。
+> 作者：baby。当前由 [SirilLM/siri-llm](<https://github.com/Juziiz/Script/tree/master/BabyBackup/siri-llm>) 仓库维护。
+
+Surge、Loon、Quantumult X、Stash、Shadowrocket 通用：把 Siri 的通用问答和画图改成用你自己的大模型，不需要服务器。
 
 写作工具的「撰写」和视觉智能也一并接管，每一项都能单独开关，关掉的原样交给千问。
 支持 Grok、Claude、GPT、Gemini、DeepSeek，以及 OpenAI 兼容和 Claude 格式的中转，还能添加自己的服务商。
+Responses、Claude 格式和 DeepSeek 可以打开联网搜索，回答附来源卡片。
 
 ## 打开方法
 
@@ -27,7 +32,7 @@ Surge、Loon、Quantumult X、Stash 通用：把 Siri 的通用问答和画图�
 
 先开启 MITM 并信任证书，再按你用的工具安装。
 
-### Surge 模块
+### Surge/Egern 模块
 
 https://raw.githubusercontent.com/Juziiz/Script/master/BabyBackup/siri-llm/Siri.LLM.sgmodule
 
@@ -45,12 +50,19 @@ https://raw.githubusercontent.com/Juziiz/Script/master/BabyBackup/siri-llm/Siri.
 
 覆写参数需要 Stash 5.0 及以上。
 
+### Shadowrocket 模块
+
+https://raw.githubusercontent.com/Juziiz/Script/master/BabyBackup/siri-llm/Siri.LLM.shadowrocket.sgmodule
+
+脚本用 WebView 引擎，需要 Shadowrocket 2.2.78 及以上。
+
 Surge 和 Stash 的脚本默认一天更新一次，想马上用新版，在工具里手动更新。
 
 参数、画图、自定义服务商等见[使用说明](docs/USAGE.md)，自己构建见[开发说明](docs/DEVELOPMENT.md)。
 
 > 真机验证过：Surge 和 Loon 的文字回答，视觉智能；续聊和 Gemini 画图的写法由 [@Rabbit-Spec](https://github.com/Rabbit-Spec) 在 iOS 和 Mac 上测试过；Quantumult X 的远程重写导入由 [@macdaox](https://github.com/macdaox) 在真机上测试过。
-> 其余画图、写作工具、账号名，Quantumult X 导入之后的运行，以及 Stash 没在真机上用过，依据抓包、官方文档和自动测试编写；设置面板换了新界面，还没有在真机上看过。
+> 其余画图、联网搜索、写作工具、账号名，Quantumult X 导入之后的运行，以及 Stash 没在真机上用过，依据抓包、官方文档和自动测试编写；设置面板换了新界面，还没有在真机上看过。
+> Shadowrocket 没有官方的模块文档，写法依据官方更新日志和 [@lijedi](https://github.com/lijedi) 在真机上跑通的配置，整套脚本没在小火箭上用过。
 
 ## 免责声明
 
@@ -67,3 +79,8 @@ Surge 和 Stash 的脚本默认一天更新一次，想马上用新版，在工�
 
 - [@Rabbit-Spec](https://github.com/Rabbit-Spec)：提交了续聊、Gemini 原生画图和断流重试的修复，重做了设置面板的界面，并在 iOS 和 Mac 上测试。
 - [@macdaox](https://github.com/macdaox)：提交了 Quantumult X 远程重写导入报错的修复（去掉配置文件的段头），并在真机上测试。
+- [@leozvc](https://github.com/leozvc)：提交了 Shadowrocket 的支持（专用模块、存储删除和平台识别）。
+- [@lijedi](https://github.com/lijedi)：提供了小火箭真机跑通文字问答的配置（WebView 引擎、读请求体），脚本引擎的写法参照了它。
+- [@shine1973](https://github.com/shine1973)：提交了 DeepSeek 联网搜索和来源引用卡片的实现。
+- [@flipped0119](https://github.com/flipped0119)：提交了中转的 Responses 格式、Responses 与 Claude 格式的联网搜索，以及 gpt-image 画图默认 JPEG，并在自己的中转上测试。
+- [@imbbbbb](https://github.com/imbbbbb)：提供了情感支持和精神鼓励。
