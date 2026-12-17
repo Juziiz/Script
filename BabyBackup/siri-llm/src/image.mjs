@@ -123,7 +123,25 @@ async function downloadImage(url, { timeout, policy }) {
 }
 
 /**
- * 调用画图接口，拿到图片字节。
+ * 请求画图接口，读出结果（图片内容或网址）。
+ * @param {object} image resolveConfig 里的 image 配置
+ * @param {string} prompt 画图用的描述
+ * @param {{timeout:number,policy?:string}} options 请求能用多少秒，和请求用的策略
+ * @returns {Promise<{b64?:string,url?:string}>} 图片的 base64 内容或下载网址
+ * @throws {UpstreamError} 请求失败、返回里没有图片时
+ */
+async function requestImage(image, prompt, { timeout, policy }) {
+	let response;
+	try {
+		response = await fetchWithRetry({ ...buildImageRequest(image, prompt), method: "POST", timeout, ...(policy && { policy }) });
+	} catch (error) {
+		throw new UpstreamError(`连不上画图服务：${failureText(error)}`);
+	}
+	return parseImageResponse(response.status, typeof response.body === "string" ? response.body : "", headerOf(response.headers, "content-type"));
+}
+
+/**
+ * 调用画图接口，拿到图片字节。默认带的参数（optionalExtra）上游不认、回 400 / 422 时，去掉它再请求一次，和没有这个默认值时的请求一样。
  * @param {object} image resolveConfig 里的 image 配置（ok 为 true 的那种）
  * @param {string} prompt 画图用的描述
  * @param {{timeout:number,policy?:string}} options 生成加下载一共能用多少秒，和请求用的策略
@@ -132,14 +150,15 @@ async function downloadImage(url, { timeout, policy }) {
  */
 export async function generateImage(image, prompt, { timeout, policy }) {
 	const started = Date.now();
-	const request = buildImageRequest(image, prompt);
-	let response;
+	let result;
 	try {
-		response = await fetchWithRetry({ ...request, method: "POST", timeout, ...(policy && { policy }) });
+		result = await requestImage(image, prompt, { timeout, policy });
 	} catch (error) {
-		throw new UpstreamError(`连不上画图服务：${failureText(error)}`);
+		const optional = (image.optionalExtra ?? []).filter(key => key in image.extra);
+		if (optional.length === 0 || ![400, 422].includes(error.status)) throw error;
+		const extra = Object.fromEntries(Object.entries(image.extra).filter(([key]) => !optional.includes(key)));
+		result = await requestImage({ ...image, extra }, prompt, { timeout: Math.max(1, secondsLeft(started, timeout)), policy });
 	}
-	const result = parseImageResponse(response.status, typeof response.body === "string" ? response.body : "", headerOf(response.headers, "content-type"));
 	// 下载只能用生成剩下的时间，两段加起来不能超过总时限
 	const left = Math.max(1, secondsLeft(started, timeout));
 	const bytes = result.b64 ? base64ToBytes(result.b64) : await downloadImage(result.url, { timeout: left, policy });
